@@ -17,10 +17,14 @@
     <section id="tab-add" class="tab active">
       <div class="card">
         <label class="photo-pick" id="photo-pick">
-          <input type="file" id="photo-input" accept="image/*" hidden>
-          <img id="photo-preview" alt="" hidden>
-          <span id="photo-placeholder">📷 Elegir foto del plato</span>
+          <input type="file" id="photo-input" accept="image/*" multiple hidden>
+          <div id="photo-previews" hidden></div>
+          <span id="photo-placeholder">🖼️ Elegir de la galería (1-3 fotos)</span>
         </label>
+        <div class="row">
+          <label class="button grow">📸 Hacer foto<input type="file" id="camera-input" accept="image/*" capture="environment" hidden></label>
+          <button id="btn-clear-photos" class="grow">Quitar fotos</button>
+        </div>
         <div class="row">
           <label class="grow">Peso neto (g)
             <input id="weight-input" type="number" inputmode="decimal" placeholder="ej. 430" min="0">
@@ -30,7 +34,7 @@
           <input id="hint-input" type="text" placeholder="ej. lentejas con chorizo">
         </label>
         <button id="btn-photo" class="primary">Calcular</button>
-        <p class="hint">Sin peso, la IA lo estima y el resultado es mucho menos preciso.</p>
+        <p class="hint">Hasta 3 fotos del mismo plato: una desde arriba y otra en ángulo. Sin peso, la IA lo estima y el resultado es mucho menos preciso.</p>
       </div>
 
       <div class="card">

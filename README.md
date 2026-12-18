@@ -27,8 +27,8 @@ Las claves **no** van en el código: se guardan solo en tu móvil, así que el r
 4. Recomendado: en Google Cloud, restringe la clave de Gemini a tu dirección `TU_USUARIO.github.io`.
 
 ## 3. Uso diario
-- **Galería → foto → Compartir → NutriApp** → escribe el peso → Calcular → ajusta el aceite → Registrar.
-- También puedes elegir la foto dentro de la app, escribir la comida con gramos o registrar una ración de receta.
+- **Galería → 1-3 fotos del mismo plato → Compartir → NutriApp** → escribe el peso → Calcular → ajusta el aceite → Registrar.
+- Dentro de la app: «📸 Hacer foto» abre la cámara (cada foto se suma, hasta 3) o toca el recuadro para elegir de la galería. También puedes escribir la comida con gramos o registrar una ración de receta.
 - **Hoy**: marca si es día activo o tranquilo para ver cuánto te queda.
 - **Peso**: pésate en ayunas 3-4 veces por semana; la calibración aparece tras 14 días y 4 pesajes.
 

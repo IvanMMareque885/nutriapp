@@ -43,11 +43,15 @@ async function gemini(s, parts) {
   return JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, ""));
 }
 
-export function analyzePhoto(s, b64, weightG, hint) {
+// images: lista de fotos en base64 del MISMO plato (1-3, distintos ángulos).
+export function analyzePhoto(s, images, weightG, hint) {
+  const multi = images.length > 1
+    ? `Hay ${images.length} fotos del MISMO plato desde distintos ángulos: combínalas para ver lo que queda tapado y estimar las proporciones. No sumes el plato varias veces.`
+    : "";
   const prompt = PHOTO_PROMPT(
     weightG ? `El plato pesa ${weightG} g netos (medido con báscula).` : "No hay peso medido.",
-    hint ? `El usuario dice: ${hint}` : "");
-  return gemini(s, [{ inline_data: { mime_type: "image/jpeg", data: b64 } }, { text: prompt }]);
+    [multi, hint ? `El usuario dice: ${hint}` : ""].filter(Boolean).join("\n"));
+  return gemini(s, [...images.map((data) => ({ inline_data: { mime_type: "image/jpeg", data } })), { text: prompt }]);
 }
 
 export const parseText = (s, text, raw = false) => gemini(s, [{ text: TEXT_PROMPT(text, raw) }]);

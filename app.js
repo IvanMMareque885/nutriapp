@@ -40,17 +40,29 @@ function show(tab) {
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 
 // ------------------------------------------------------------ foto
-let photoBlob = null;
+const MAX_PHOTOS = 3;
+let photoBlobs = [];
 
-function setPhoto(blob) {
-  photoBlob = blob;
-  const img = $("#photo-preview");
-  img.src = URL.createObjectURL(blob); img.hidden = false;
-  $("#photo-placeholder").hidden = true;
-  $("#weight-input").focus();
+function setPhotos(blobs) {
+  if (blobs.length > MAX_PHOTOS) toast(`Uso solo las ${MAX_PHOTOS} primeras fotos.`);
+  photoBlobs = blobs.slice(0, MAX_PHOTOS);
+  const box = $("#photo-previews");
+  box.innerHTML = ""; box.hidden = !photoBlobs.length;
+  for (const b of photoBlobs) { const img = document.createElement("img"); img.src = URL.createObjectURL(b); box.append(img); }
+  $("#photo-placeholder").hidden = !!photoBlobs.length;
+  if (photoBlobs.length) $("#weight-input").focus();
 }
 
-$("#photo-input").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) setPhoto(f); });
+$("#photo-input").addEventListener("change", (e) => { if (e.target.files.length) setPhotos([...e.target.files]); });
+// Cámara: cada foto se añade a las que ya hay (máximo 3).
+$("#camera-input").addEventListener("change", (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  if (photoBlobs.length >= MAX_PHOTOS) return toast(`Máximo ${MAX_PHOTOS} fotos. Pulsa «Quitar fotos» para empezar de nuevo.`);
+  setPhotos([...photoBlobs, f]);
+  toast(photoBlobs.length < MAX_PHOTOS ? `Foto ${photoBlobs.length} añadida. Puedes hacer otra desde otro ángulo.` : "3 fotos listas.");
+});
+$("#btn-clear-photos").addEventListener("click", () => setPhotos([]));
 
 // Reduce la foto a ~1280 px en JPEG para que la petición sea ligera.
 async function toBase64Jpeg(blob, max = 1280) {
@@ -69,9 +81,13 @@ async function toBase64Jpeg(blob, max = 1280) {
 async function loadSharedPhoto() {
   if (!location.search.includes("shared=1")) return;
   history.replaceState(null, "", location.pathname);
-  const cache = await caches.open("shared");
-  const res = await cache.match("shared-image");
-  if (res) { setPhoto(await res.blob()); await cache.delete("shared-image"); toast("Foto recibida. Pon el peso y pulsa Calcular."); }
+  const cache = await caches.open("shared"), blobs = [];
+  for (let i = 0; i < MAX_PHOTOS + 2; i++) {
+    const res = await cache.match(`shared-image-${i}`);
+    if (!res) break;
+    blobs.push(await res.blob()); await cache.delete(`shared-image-${i}`);
+  }
+  if (blobs.length) { setPhotos(blobs); toast(`${blobs.length === 1 ? "Foto recibida" : blobs.length + " fotos recibidas"}. Pon el peso y pulsa Calcular.`); }
 }
 
 // ------------------------------------------------------------ resolución con USDA
@@ -173,14 +189,15 @@ function openResult(p) { pending = { oil: 0, notes: "", missing: [], ...p }; ren
 
 // ------------------------------------------------------------ acciones de añadir
 $("#btn-photo").addEventListener("click", (e) => busy(e.target, "Analizando…", async () => {
-  if (!photoBlob) throw new Error("Elige primero una foto.");
+  if (!photoBlobs.length) throw new Error("Elige primero una foto.");
   const w = num($("#weight-input").value), hint = $("#hint-input").value.trim();
-  const res = await API.analyzePhoto(settings(), await toBase64Jpeg(photoBlob), w, hint);
+  const images = await Promise.all(photoBlobs.map((b) => toBase64Jpeg(b)));
+  const res = await API.analyzePhoto(settings(), images, w, hint);
   const total = w || num(res.estimated_total_g) || 0;
   if (!total || !res.items?.length) throw new Error("No he identificado el plato. Prueba con otra foto o escríbelo.");
   const { ok, missing } = await resolve(L.gramsFromFractions(res.items, total));
   openResult({ mode: "meal", desc: res.dish || hint || "plato", items: ok, missing, notes: res.notes,
-    source: w ? "foto+peso" : "foto", weightEstimated: !w });
+    source: (images.length > 1 ? `${images.length} fotos` : "foto") + (w ? "+peso" : ""), weightEstimated: !w });
 }));
 
 $("#btn-text").addEventListener("click", (e) => busy(e.target, "Calculando…", async () => {
@@ -202,8 +219,8 @@ $("#btn-recipe-log").addEventListener("click", () => {
 });
 
 function clearAdd() {
-  photoBlob = null; $("#photo-preview").hidden = true; $("#photo-placeholder").hidden = false;
-  ["#weight-input", "#hint-input", "#text-input", "#photo-input"].forEach((s) => ($(s).value = ""));
+  setPhotos([]);
+  ["#weight-input", "#hint-input", "#text-input", "#photo-input", "#camera-input"].forEach((s) => ($(s).value = ""));
 }
 
 function renderAdd() {

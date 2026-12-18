@@ -18,10 +18,11 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method === "POST" && url.pathname.endsWith("/share-target")) {
     e.respondWith((async () => {
       const form = await e.request.formData();
-      const file = form.get("image");
+      const files = form.getAll("image").filter((f) => f && typeof f !== "string");
       const cache = await caches.open("shared");
-      if (file && typeof file !== "string") {
-        await cache.put("shared-image", new Response(file, { headers: { "Content-Type": file.type || "image/jpeg" } }));
+      for (const k of await cache.keys()) await cache.delete(k); // limpia fotos de un envío anterior
+      for (const [i, f] of files.slice(0, 5).entries()) {
+        await cache.put(`shared-image-${i}`, new Response(f, { headers: { "Content-Type": f.type || "image/jpeg" } }));
       }
       return Response.redirect("./?shared=1", 303);
     })());
