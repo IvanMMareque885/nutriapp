@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#166534">
+  <title>NutriApp</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>NutriApp</h1><span id="hdr-day"></span></header>
+
+  <main>
+    <!-- AÑADIR -->
+    <section id="tab-add" class="tab active">
+      <div class="card">
+        <label class="photo-pick" id="photo-pick">
+          <input type="file" id="photo-input" accept="image/*" hidden>
+          <img id="photo-preview" alt="" hidden>
+          <span id="photo-placeholder">📷 Elegir foto del plato</span>
+        </label>
+        <div class="row">
+          <label class="grow">Peso neto (g)
+            <input id="weight-input" type="number" inputmode="decimal" placeholder="ej. 430" min="0">
+          </label>
+        </div>
+        <label>Descripción (opcional)
+          <input id="hint-input" type="text" placeholder="ej. lentejas con chorizo">
+        </label>
+        <button id="btn-photo" class="primary">Calcular</button>
+        <p class="hint">Sin peso, la IA lo estima y el resultado es mucho menos preciso.</p>
+      </div>
+
+      <div class="card">
+        <h2>Ración de una receta tuya</h2>
+        <div class="row">
+          <select id="recipe-select" class="grow"></select>
+          <input id="recipe-grams" type="number" inputmode="decimal" placeholder="g" class="small">
+        </div>
+        <button id="btn-recipe-log">Registrar ración</button>
+      </div>
+
+      <div class="card">
+        <h2>O escríbelo</h2>
+        <textarea id="text-input" rows="2" placeholder="arroz cocido 180, pollo plancha 150"></textarea>
+        <button id="btn-text">Calcular</button>
+      </div>
+    </section>
+
+    <!-- RESULTADO -->
+    <section id="tab-result" class="tab"></section>
+
+    <!-- HOY -->
+    <section id="tab-today" class="tab"></section>
+
+    <!-- RECETAS -->
+    <section id="tab-recipes" class="tab">
+      <div class="card">
+        <h2>Nueva receta</h2>
+        <p class="hint">Pesa los ingredientes EN CRUDO (incluido el aceite). Al acabar, pesa el plato cocinado sin la olla.</p>
+        <label>Nombre <input id="rec-name" type="text" placeholder="lentejas con chorizo"></label>
+        <label>Ingredientes en crudo
+          <textarea id="rec-ingredients" rows="5" placeholder="lentejas 300&#10;chorizo 120&#10;zanahoria 150&#10;aceite de oliva 20"></textarea>
+        </label>
+        <label>Peso cocinado (g) <input id="rec-cooked" type="number" inputmode="decimal" placeholder="ej. 1450"></label>
+        <button id="btn-rec-calc" class="primary">Calcular receta</button>
+      </div>
+      <div class="card"><h2>Mis recetas</h2><div id="recipe-list"></div></div>
+    </section>
+
+    <!-- PESO -->
+    <section id="tab-weight" class="tab">
+      <div class="card">
+        <h2>Pesaje</h2>
+        <p class="hint">En ayunas y en las mismas condiciones. 3-4 veces por semana basta.</p>
+        <div class="row">
+          <input id="kg-input" type="number" inputmode="decimal" step="0.1" placeholder="kg" class="grow">
+          <button id="btn-kg">Guardar</button>
+        </div>
+        <div id="weight-list"></div>
+      </div>
+      <div class="card"><h2>Calibración</h2><div id="calib"></div></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Claves</h2>
+        <p class="hint">Se guardan solo en este móvil.</p>
+        <label>Clave de Gemini <input id="set-gemini" type="password" autocomplete="off"></label>
+        <label>Modelo de Gemini <input id="set-model" type="text"></label>
+        <label>Clave de USDA <input id="set-usda" type="password" autocomplete="off"></label>
+      </div>
+      <div class="card">
+        <h2>Objetivos (kcal/día)</h2>
+        <div class="row">
+          <label class="grow">Día activo <input id="set-active" type="number" inputmode="numeric"></label>
+          <label class="grow">Día tranquilo <input id="set-rest" type="number" inputmode="numeric"></label>
+        </div>
+        <label>Déficit para calibrar <input id="set-deficit" type="number" inputmode="numeric"></label>
+        <button id="btn-save-settings" class="primary">Guardar ajustes</button>
+      </div>
+      <div class="card">
+        <h2>Copia de seguridad</h2>
+        <p class="hint">Los datos viven en el navegador del móvil. Exporta de vez en cuando.</p>
+        <div class="row">
+          <button id="btn-export" class="grow">Exportar</button>
+          <label class="button grow">Importar<input id="import-input" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="add" class="active">➕<span>Añadir</span></button>
+    <button data-tab="today">📅<span>Hoy</span></button>
+    <button data-tab="recipes">📖<span>Recetas</span></button>
+    <button data-tab="weight">⚖️<span>Peso</span></button>
+    <button data-tab="settings">⚙️<span>Ajustes</span></button>
+  </nav>
+  <div id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
